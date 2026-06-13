@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🐉 词语接龙小游戏</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .game-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .game-title {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            color: #333;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .game-subtitle {
+            color: #666;
+            margin-bottom: 25px;
+            font-size: 0.95em;
+        }
+
+        .score-board {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 25px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 15px;
+            border-radius: 12px;
+        }
+
+        .score-item {
+            text-align: center;
+        }
+
+        .score-label {
+            font-size: 0.9em;
+            color: #555;
+            margin-bottom: 5px;
+        }
+
+        .score-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #764ba2;
+        }
+
+        .current-word-display {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border: 2px dashed #ddd;
+        }
+
+        .current-word-label {
+            font-size: 0.9em;
+            color: #888;
+            margin-bottom: 8px;
+        }
+
+        .current-word {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #667eea;
+            letter-spacing: 8px;
+        }
+
+        .last-char-highlight {
+            color: #e74c3c;
+            border-bottom: 3px solid #e74c3c;
+            padding-bottom: 2px;
+        }
+
+        .input-area {
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .word-input {
+            flex: 1;
+            padding: 15px 20px;
+            font-size: 1.2em;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            outline: none;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        .word-input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+        }
+
+        .word-input.error {
+            border-color: #e74c3c;
+            animation: shake 0.5s;
+        }
+
+        .word-input.success {
+            border-color: #2ecc71;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .btn {
+            padding: 15px 25px;
+            font-size: 1.1em;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            flex: 1;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-submit:active {
+            transform: translateY(0);
+        }
+
+        .btn-submit:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .btn-restart {
+            background: #f8f9fa;
+            color: #333;
+            border: 2px solid #ddd;
+            flex: 1;
+        }
+
+        .btn-restart:hover {
+            background: #e9ecef;
+            border-color: #adb5bd;
+        }
+
+        .btn-hint {
+            background: #fff3cd;
+            color: #856404;
+            border: 2px solid #ffc107;
+            flex: 1;
+        }
+
+        .btn-hint:hover {
+            background: #ffeaa7;
+        }
+
+        .message-area {
+            min-height: 30px;
+            margin-bottom: 15px;
+            font-size: 0.95em;
+            font-weight: bold;
+        }
+
+        .message-success {
+            color: #2ecc71;
+        }
+
+        .message-error {
+            color: #e74c3c;
+        }
+
+        .message-info {
+            color: #3498db;
+        }
+
+        .history-section {
+            text-align: left;
+            margin-top: 20px;
+        }
+
+        .history-title {
+            font-size: 1em;
+            color: #666;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .history-list {
+            max-height: 150px;
+            overflow-y: auto;
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 10px;
+            list-style: none;
+        }
+
+        .history-item {
+            padding: 8px 12px;
+            margin-bottom: 5px;
+            background: white;
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            animation: fadeIn 0.3s;
+        }
+
+        .history-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .history-word {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .history-time {
+            font-size: 0.8em;
+            color: #999;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .game-over-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .game-over-modal {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+        }
+
+        .game-over-modal h2 {
+            font-size: 2em;
+            margin-bottom: 15px;
+            color: #e74c3c;
+        }
+
+        .game-over-modal p {
+            font-size: 1.2em;
+            margin-bottom: 25px;
+            color: #666;
+        }
+
+        .timer {
+            font-size: 0.9em;
+            color: #888;
+            margin-bottom: 15px;
+        }
+
+        .timer-warning {
+            color: #e74c3c;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .history-list::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .history-list::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 3px;
+        }
+
+        .history-list::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 3px;
+        }
+
+        .history-list::-webkit-scrollbar-thumb:hover {
+            background: #a8a8a8;
+        }
+
+        @media (max-width: 480px) {
+            .game-container {
+                padding: 20px;
+            }
+
+            .game-title {
+                font-size: 2em;
+            }
+
+            .current-word {
+                font-size: 2em;
+            }
+
+            .btn {
+                padding: 12px 15px;
+                font-size: 0.95em;
+            }
+
+            .input-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="game-title">🐉 词语接龙</div>
+        <div class="game-subtitle">中文词语接龙挑战 · 考验你的词汇量</div>
+
+        <div class="score-board">
+            <div class="score-item">
+                <div class="score-label">🏆 得分</div>
+                <div class="score-value" id="score">0</div>
+            </div>
+            <div class="score-item">
+                <div class="score-label">📝 接龙数</div>
+                <div class="score-value" id="combo">0</div>
+            </div>
+            <div class="score-item">
+                <div class="score-label">⏱️ 计时</div>
+                <div class="score-value" id="timer">60</div>
+            </div>
+        </div>
+
+        <div class="current-word-display">
+            <div class="current-word-label">当前词语（你需要以红色字开头）</div>
+            <div class="current-word" id="currentWord">开始游戏</div>
+        </div>
+
+        <div class="timer" id="timerMessage">请在60秒内输入词语</div>
+
+        <div class="input-area">
+            <div class="input-group">
+                <input 
+                    type="text" 
+                    class="word-input" 
+                    id="wordInput" 
+                    placeholder="输入接龙的词语..."
+                    autocomplete="off"
+                >
+                <button class="btn btn-submit" id="submitBtn" onclick="submitWord()">
+                    ✅ 确定
+                </button>
+            </div>
+        </div>
+
+        <div class="message-area" id="messageArea"></div>
+
+        <div class="btn-group">
+            <button class="btn btn-hint" onclick="showHint()">💡 提示</button>
+            <button class="btn btn-restart" onclick="restartGame()">🔄 重新开始</button>
+        </div>
+
+        <div class="history-section">
+            <div class="history-title">
+                📜 接龙历史
+                <span style="font-size:0.8em;color:#999;">(最近10条)</span>
+            </div>
+            <ul class="history-list" id="historyList">
+                <li style="color:#999;text-align:center;padding:20px;">还没有接龙记录</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="game-over-overlay" id="gameOverOverlay" style="display:none;">
+        <div class="game-over-modal">
+            <h2>🎉 游戏结束</h2>
+            <p>你的得分：<strong id="finalScore">0</strong></p>
+            <p>完成接龙：<strong id="finalCombo">0</strong> 次</p>
+            <button class="btn btn-submit" onclick="restartGame()" style="margin-top:10px;">
+                🔄 再来一局
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // ============ 游戏核心数据和状态 ============
+        
+        // 内置词库
+        var wordBank = [
+            "天空", "空气", "气球", "球体", "体育", "育人", "人民", "民族",
+            "地球", "球星", "星空", "空间", "间隔", "隔壁", "壁虎", "虎豹",
+            "学习", "习惯", "惯性", "性格", "格局", "局限", "限制", "制度",
+            "度过", "过去", "去年", "年轻", "轻松", "松树", "树林", "林木",
+            "中国", "国家", "家庭", "庭院", "院落", "落花", "花朵", "朵颐",
+            "高兴", "兴奋", "奋斗", "斗争", "争夺", "夺取", "取胜", "胜利",
+            "利益", "益处", "处理", "理解", "解决", "决定", "定义", "义气",
+            "气候", "候鸟", "鸟类", "类别", "别人", "人口", "口袋", "袋鼠",
+            "鼠标", "标准", "准确", "确定", "定位", "位置", "置顶", "顶点",
+            "光明", "明天", "天气", "气泡", "泡沫", "末端", "端正", "正直",
+            "直接", "接受", "受宠", "宠爱", "爱好", "好处", "处罚", "罚款",
+            "款待", "待遇", "遇见", "见面", "面对", "对手", "手机", "机会",
+            "会议", "议程", "程序", "序列", "列车", "车站", "站台", "台风",
+            "风险", "险情", "情感", "感动", "动力", "力量", "量力", "力气",
+            "海洋", "洋流", "流行", "行动", "动物", "物理", "理想", "想法",
+            "法律", "律师", "师范", "范围", "围绕", "绕道", "道路", "路线",
+            "线索", "索取", "取得", "得意", "意思", "思想", "想法", "法官",
+            "官员", "员工", "工作", "作品", "品质", "质量", "量词", "词语",
+            "语言", "言论", "论文", "文化", "化学", "学生", "生活", "活力",
+            "太阳", "阳光", "光明", "明白", "白色", "色彩", "彩虹", "虹桥",
+            "桥梁", "梁柱", "柱子", "子弹", "弹药", "药材", "材料", "料理",
+            "理由", "由此", "此处", "处理", "理发", "发现", "现实", "实际",
+            "国际", "际遇", "遇见", "建设", "设计", "计划", "划分", "分析",
+            "析出", "出发", "发展", "展览", "览胜", "胜地", "地方", "方法",
+            "源头", "头脑", "脑海", "洋溢", "溢出", "出彩",
+            "计算机", "机器人", "人民币", "博物馆", "图书馆", "运动会", "世界杯",
+            "演唱会", "音乐会", "电视剧", "电影院", "实验室", "科学家", "工程师",
+            "设计师", "艺术家", "运动员", "裁判员", "志愿者", "大学生",
+            "中学生", "小学生", "幼儿园", "游乐场", "公园里",
+            "一心一意", "意气风发", "发愤图强", "强人所难", "难能可贵", "贵在坚持",
+            "持之以恒", "横七竖八", "八仙过海", "海阔天空", "空前绝后", "后来居上",
+            "上下其手", "手忙脚乱", "乱七八糟", "顶天立地", "地大物博",
+            "博学多才", "才华横溢", "溢于言表", "表里如一", "一帆风顺", "顺水推舟",
+            "龙飞凤舞", "舞文弄墨", "墨守成规", "规规矩矩", "行云流水",
+            "水落石出", "出人头地", "地久天长", "长话短说", "说三道四", "四海为家",
+            "家喻户晓", "晓之以理", "理直气壮", "壮志凌云", "云开雾散"
+        ];
+
+        // 游戏状态 - 使用 var 并先初始化
+        var gameState = {
+            score: 0,
+            combo: 0,
+            currentWord: "",
+            usedWords: [],
+            history: [],
+            timeLeft: 60,
+            timerInterval: null,
+            isGameOver: false
+        };
+
+        // ============ 工具函数 ============
+        
+        // 获取词语的最后一个字符
+        function getLastChar(word) {
+            if (!word) return "";
+            return word.charAt(word.length - 1);
+        }
+
+        // 获取词语的第一个字符
+        function getFirstChar(word) {
+            if (!word) return "";
+            return word.charAt(0);
+        }
+
+        // 检查词语是否已被使用
+        function isWordUsed(word) {
+            for (var i = 0; i < gameState.usedWords.length; i++) {
+                if (gameState.usedWords[i] === word) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        // 获取随机起始词
+        function getRandomStartWord() {
+            var twoCharWords = [];
+            for (var i = 0; i < wordBank.length; i++) {
+                if (wordBank[i].length === 2) {
+                    twoCharWords.push(wordBank[i]);
+                }
+            }
+            if (twoCharWords.length > 0) {
+                return twoCharWords[Math.floor(Math.random() * twoCharWords.length)];
+            }
+            return wordBank[Math.floor(Math.random() * wordBank.length)];
+        }
+
+        // ============ 游戏核心函数 ============
+
+        // 初始化游戏
+        function initGame() {
+            // 清除之前的计时器
+            if (gameState.timerInterval) {
+                clearInterval(gameState.timerInterval);
+                gameState.timerInterval = null;
+            }
+
+            // 重置游戏状态
+            gameState.score = 0;
+            gameState.combo = 0;
+            gameState.usedWords = [];
+            gameState.history = [];
+            gameState.timeLeft = 60;
+            gameState.isGameOver = false;
+
+            // 随机选择起始词
+            var startWord = getRandomStartWord();
+            gameState.currentWord = startWord;
+            gameState.usedWords.push(startWord);
+
+            // 更新界面
+            updateUI();
+            updateCurrentWordDisplay();
+            updateHistoryList();
+            updateTimerMessage();
+            
+            // 清空输入框并聚焦
+            var inputEl = document.getElementById('wordInput');
+            if (inputEl) {
+                inputEl.value = '';
+                inputEl.focus();
+            }
+            
+            // 启用提交按钮
+            var submitBtn = document.getElementById('submitBtn');
+            if (submitBtn) {
+                submitBtn.disabled = false;
+            }
+            
+            // 隐藏游戏结束弹窗
+            var overlay = document.getElementById('gameOverOverlay');
+            if (overlay) {
+                overlay.style.display = 'none';
+            }
+            
+            // 显示开始消息
+            showMessage('游戏开始！请输入以 "' + getLastChar(startWord) + '" 开头的词语', 'info');
+            
+            // 启动计时器
+            startTimer();
+        }
+
+        // 验证词语
+        function validateWord(inputWord) {
+            var trimmedWord = inputWord.trim();
+            
+            // 检查是否为空
+            if (!trimmedWord) {
+                return { valid: false, message: '请输入一个词语', type: 'error' };
+            }
+
+            // 检查是否为纯中文
+            var chineseRegex = /^[\u4e00-\u9fa5]+$/;
+            if (!chineseRegex.test(trimmedWord)) {
+                return { valid: false, message: '请输入纯中文词语', type: 'error' };
+            }
+
+            // 检查长度
+            if (trimmedWord.length < 2) {
+                return { valid: false, message: '词语太短，至少需要2个字', type: 'error' };
+            }
+
+            if (trimmedWord.length > 8) {
+                return { valid: false, message: '词语太长，最多8个字', type: 'error' };
+            }
+
+            // 检查是否已使用
+            if (isWordUsed(trimmedWord)) {
+                return { valid: false, message: '这个词语已经使用过了', type: 'error' };
+            }
+
+            // 检查首字是否匹配
+            var lastChar = getLastChar(gameState.currentWord);
+            var firstChar = getFirstChar(trimmedWord);
+            if (firstChar !== lastChar) {
+                return { 
+                    valid: false, 
+                    message: '词语必须以 "' + lastChar + '" 开头，你输入的是以 "' + firstChar + '" 开头', 
+                    type: 'error' 
+                };
+            }
+
+            return { valid: true, message: '', type: 'success' };
+        }
+
+        // 提交词语
+        function submitWord() {
+            if (gameState.isGameOver) {
+                showMessage('游戏已经结束，请重新开始', 'error');
+                return;
+            }
+
+            var inputElement = document.getElementById('wordInput');
+            if (!inputElement) return;
+            
+            var inputWord = inputElement.value;
+            var validation = validateWord(inputWord);
+            
+            if (!validation.valid) {
+                showMessage(validation.message, 'error');
+                shakeElement(inputElement);
+                return;
+            }
+
+            // 词语有效，更新状态
+            var trimmedWord = inputWord.trim();
+            gameState.usedWords.push(trimmedWord);
+            gameState.combo++;
+            
+            // 计算得分
+            var pointsEarned = 10;
+            pointsEarned += trimmedWord.length * 2;
+            if (trimmedWord.length >= 4) pointsEarned += 5;
+            if (gameState.combo > 1) pointsEarned += Math.min(gameState.combo * 2, 20);
+            
+            gameState.score += pointsEarned;
+            
+            // 时间奖励
+            gameState.timeLeft = Math.min(gameState.timeLeft + 5, 90);
+            
+            // 更新当前词
+            gameState.currentWord = trimmedWord;
+            
+            // 添加历史记录
+            gameState.history.unshift({
+                word: trimmedWord,
+                time: new Date().toLocaleTimeString(),
+                points: pointsEarned
+            });
+            
+            if (gameState.history.length > 10) {
+                gameState.history.pop();
+            }
+            
+            // 清空输入框
+            inputElement.value = '';
+            
+            // 更新界面
+            updateUI();
+            updateCurrentWordDisplay();
+            updateHistoryList();
+            updateTimerMessage();
+            
+            showMessage('✅ 正确！+' + pointsEarned + '分 (连击x' + gameState.combo + ')', 'success');
+            
+            // 动画效果
+            inputElement.classList.add('success');
+            setTimeout(function() {
+                inputElement.classList.remove('success');
+            }, 500);
+            
+            inputElement.focus();
+            animateScore();
+        }
+
+        // 显示提示
+        function showHint() {
+            if (gameState.isGameOver) {
+                showMessage('游戏已经结束，请重新开始', 'error');
+                return;
+            }
+
+            var lastChar = getLastChar(gameState.currentWord);
+            var availableWords = [];
+            
+            for (var i = 0; i < wordBank.length; i++) {
+                if (getFirstChar(wordBank[i]) === lastChar && !isWordUsed(wordBank[i])) {
+                    availableWords.push(wordBank[i]);
+                }
+            }
+            
+            if (availableWords.length > 0) {
+                var hintWord = availableWords[Math.floor(Math.random() * availableWords.length)];
+                showMessage('💡 提示：可以尝试 "' + hintWord + '" (还剩' + availableWords.length + '个可选词)', 'info');
+                gameState.score = Math.max(0, gameState.score - 5);
+                updateUI();
+            } else {
+                showMessage('😅 词库中没有合适的词语了，发挥你的创意吧！', 'info');
+            }
+        }
+
+        // 重新开始
+        function restartGame() {
+            initGame();
+        }
+
+        // 游戏结束
+        function endGame() {
+            gameState.isGameOver = true;
+            
+            if (gameState.timerInterval) {
+                clearInterval(gameState.timerInterval);
+                gameState.timerInterval = null;
+            }
+            
+            var submitBtn = document.getElementById('submitBtn');
+            if (submitBtn) {
+                submitBtn.disabled = true;
+            }
+            
+            var finalScoreEl = document.getElementById('finalScore');
+            var finalComboEl = document.getElementById('finalCombo');
+            if (finalScoreEl) finalScoreEl.textContent = gameState.score;
+            if (finalComboEl) finalComboEl.textContent = gameState.combo;
+            
+            var overlay = document.getElementById('gameOverOverlay');
+            if (overlay) {
+                overlay.style.display = 'flex';
+            }
+            
+            showMessage('⏰ 时间到！游戏结束', 'error');
+        }
+
+        // 计时器
+        function startTimer() {
+            if (gameState.timerInterval) {
+                clearInterval(gameState.timerInterval);
+            }
+            
+            gameState.timerInterval = setInterval(function() {
+                gameState.timeLeft--;
+                updateUI();
+                updateTimerMessage();
+                
+                if (gameState.timeLeft <= 0) {
+                    endGame();
+                }
+            }, 1000);
+        }
+
+        // ============ UI更新函数 ============
+
+        function updateUI() {
+            var scoreEl = document.getElementById('score');
+            var comboEl = document.getElementById('combo');
+            var timerEl = document.getElementById('timer');
+            
+            if (scoreEl) scoreEl.textContent = gameState.score;
+            if (comboEl) comboEl.textContent = gameState.combo;
+            if (timerEl) timerEl.textContent = gameState.timeLeft;
+        }
+
+        function updateCurrentWordDisplay() {
+            var wordElement = document.getElementById('currentWord');
+            if (!wordElement) return;
+            
+            if (gameState.currentWord) {
+                var lastChar = getLastChar(gameState.currentWord);
+                var wordWithoutLast = gameState.currentWord.slice(0, -1);
+                wordElement.innerHTML = wordWithoutLast + '<span class="last-char-highlight">' + lastChar + '</span>';
+            } else {
+                wordElement.textContent = '开始游戏';
+            }
+        }
+
+        function updateHistoryList() {
+            var historyList = document.getElementById('historyList');
+            if (!historyList) return;
+            
+            if (gameState.history.length === 0) {
+                historyList.innerHTML = '<li style="color:#999;text-align:center;padding:20px;">还没有接龙记录</li>';
+                return;
+            }
+            
+            var html = '';
+            for (var i = 0; i < gameState.history.length; i++) {
+                var item = gameState.history[i];
+                html += '<li class="history-item">' +
+                    '<span class="history-word">' + (i + 1) + '. ' + item.word + '</span>' +
+                    '<span class="history-time">+' + item.points + '分 · ' + item.time + '</span>' +
+                '</li>';
+            }
+            historyList.innerHTML = html;
+        }
+
+        function updateTimerMessage() {
+            var timerMessage = document.getElementById('timerMessage');
+            if (!timerMessage) return;
+            
+            if (gameState.timeLeft <= 10) {
+                timerMessage.className = 'timer timer-warning';
+                timerMessage.textContent = '⚠️ 警告：只剩 ' + gameState.timeLeft + ' 秒！';
+            } else {
+                timerMessage.className = 'timer';
+                timerMessage.textContent = '请在 ' + gameState.timeLeft + ' 秒内输入词语';
+            }
+        }
+
+        function showMessage(message, type) {
+            var messageArea = document.getElementById('messageArea');
+            if (!messageArea) return;
+            
+            messageArea.textContent = message;
+            messageArea.className = 'message-area';
+            
+            if (type === 'success') {
+                messageArea.classList.add('message-success');
+            } else if (type === 'error') {
+                messageArea.classList.add('message-error');
+            } else if (type === 'info') {
+                messageArea.classList.add('message-info');
+            }
+            
+            // 3秒后清除消息
+            var currentMessage = message;
+            setTimeout(function() {
+                if (messageArea.textContent === currentMessage) {
+                    messageArea.textContent = '';
+                    messageArea.className = 'message-area';
+                }
+            }, 3000);
+        }
+
+        function shakeElement(element) {
+            if (!element) return;
+            element.classList.add('error');
+            setTimeout(function() {
+                element.classList.remove('error');
+            }, 500);
+        }
+
+        function animateScore() {
+            var scoreElement = document.getElementById('score');
+            if (!scoreElement) return;
+            
+            scoreElement.style.transform = 'scale(1.2)';
+            scoreElement.style.transition = 'transform 0.2s';
+            setTimeout(function() {
+                scoreElement.style.transform = 'scale(1)';
+            }, 200);
+        }
+
+        // ============ 事件监听 ============
+
+        // 页面加载完成后初始化
+        window.onload = function() {
+            initGame();
+            console.log('🐉 词语接龙游戏已就绪！');
+            console.log('📋 游戏规则：输入以当前词语最后一个字开头的词语');
+        };
+
+        // 键盘事件
+        document.onkeydown = function(e) {
+            if (e.key === 'Enter' && !gameState.isGameOver) {
+                e.preventDefault();
+                submitWord();
+            }
+        };
+
+        // 弹窗背景点击（不关闭）
+        var overlayEl = document.getElementById('gameOverOverlay');
+        if (overlayEl) {
+            overlayEl.onclick = function(e) {
+                // 只点击背景时不操作，必须点按钮
+            };
+        }
+    </script>
+</body>
+</html>
